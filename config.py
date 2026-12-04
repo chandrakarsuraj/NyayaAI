@@ -13,6 +13,7 @@ class Config(BaseSettings):
     firebase_messaging_sender_id: str | None = None
     firebase_app_id: str | None = None
     firebase_measurement_id: str | None = None
+    firebase_service_account_path: str | None = None
 
     database_host: str | None = None
     database_port: int | None = None
