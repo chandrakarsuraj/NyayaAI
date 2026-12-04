@@ -1,6 +1,6 @@
 
 ---
-name: create-pr
+name: raise-pr
 description: Create a feature branch, commit changes, push to GitHub and open a pull request.
 ---
 
