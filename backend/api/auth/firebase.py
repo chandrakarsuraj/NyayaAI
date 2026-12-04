@@ -1,8 +1,7 @@
 import firebase_admin
 from firebase_admin import auth, credentials
-from firebase_admin.exceptions import FirebaseError
 
-from backend.config import config
+from config import config
 
 
 def initialize_firebase():
