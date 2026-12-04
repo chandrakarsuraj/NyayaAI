@@ -11,11 +11,12 @@
         font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       }
       .stage {
-        display: grid;
+        display: none;
         min-height: 470px;
         place-items: center;
         padding: 8px 12px;
       }
+      body[data-show-ui="true"] .stage { display: grid; }
       .card {
         width: min(100%, 448px);
         padding: 34px 36px 28px;
@@ -159,8 +160,11 @@
     <script type="module">
       import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
       import {
+        browserLocalPersistence,
         getAuth,
         GoogleAuthProvider,
+        onIdTokenChanged,
+        setPersistence,
         signInWithPopup,
         signOut,
       } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
@@ -171,7 +175,17 @@
           window.location.origin,
         );
       };
-      const sendValue = (value) => sendToStreamlit("streamlit:setComponentValue", { value });
+      let currentResetId = 0;
+      let lastHandledResetId = 0;
+      let lastPublishedToken;
+      let lastPublishedStatus = null;
+      let authInitialization = null;
+      let authListenerStarted = false;
+
+      const sendValue = (value) => sendToStreamlit(
+        "streamlit:setComponentValue",
+        { value: { ...value, auth_reset_id: currentResetId } },
+      );
       const button = document.getElementById("google-button");
       const label = document.getElementById("google-label");
       const status = document.getElementById("status");
@@ -180,7 +194,26 @@
       let selectedMode = "signin";
       let auth = null;
       let provider = null;
-      let latestResetId = null;
+
+      async function publishAuthState(user) {
+        let idToken = null;
+        try {
+          if (user) idToken = await user.getIdToken();
+        } catch (_) {
+          sendValue({ error: "Your Firebase sign-in session could not be restored.", request_id: Date.now() });
+          return;
+        }
+
+        const nextStatus = idToken ? "signed_in" : "signed_out";
+        if (nextStatus === lastPublishedStatus && idToken === lastPublishedToken) return;
+        lastPublishedStatus = nextStatus;
+        lastPublishedToken = idToken;
+        sendValue({
+          status: nextStatus,
+          ...(idToken ? { id_token: idToken } : {}),
+          request_id: Date.now(),
+        });
+      }
 
       function selectMode(mode) {
         selectedMode = mode;
@@ -215,9 +248,7 @@
         label.textContent = "Connecting to Google…";
         status.textContent = "";
         try {
-          const result = await signInWithPopup(auth, provider);
-          const idToken = await result.user.getIdToken();
-          sendValue({ id_token: idToken, mode: selectedMode, request_id: Date.now() });
+          await signInWithPopup(auth, provider);
         } catch (error) {
           const message = friendlyAuthError(error?.code);
           status.textContent = message;
@@ -228,26 +259,47 @@
         }
       });
 
-      window.addEventListener("message", async (event) => {
-        if (event.source !== window.parent || event.data?.type !== "streamlit:render") return;
-        const args = event.data.args || {};
+      async function initializeFirebase(firebaseConfig) {
+        const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: "select_account" });
+        await setPersistence(auth, browserLocalPersistence);
+      }
+
+      async function handleRender(args) {
+        currentResetId = Number.isInteger(args.auth_reset_id) ? args.auth_reset_id : 0;
+        const showUi = args.show_ui !== false;
+        document.body.dataset.showUi = String(showUi);
+        sendToStreamlit("streamlit:setFrameHeight", { height: showUi ? 486 : 1 });
         if (!args.firebase_config?.apiKey) return;
 
-        if (!auth) {
-          const app = getApps().length ? getApps()[0] : initializeApp(args.firebase_config);
-          auth = getAuth(app);
-          provider = new GoogleAuthProvider();
-          provider.setCustomParameters({ prompt: "select_account" });
-        }
+        const shouldReset = currentResetId !== lastHandledResetId && currentResetId > 0;
+        lastHandledResetId = currentResetId;
+        if (!authInitialization) authInitialization = initializeFirebase(args.firebase_config);
 
-        if (args.auth_reset_id > 0 && args.auth_reset_id !== latestResetId) {
-          try { await signOut(auth); } catch (_) { /* Session reset is best effort. */ }
+        try {
+          await authInitialization;
+          if (shouldReset) {
+            try { await signOut(auth); } catch (_) { /* Session reset is best effort. */ }
+            await publishAuthState(null);
+          }
+          if (!authListenerStarted) {
+            authListenerStarted = true;
+            onIdTokenChanged(auth, (user) => { void publishAuthState(user); });
+          }
+        } catch (_) {
+          sendValue({ error: "Firebase sign-in settings are unavailable.", request_id: Date.now() });
         }
-        latestResetId = args.auth_reset_id;
+      }
+
+      window.addEventListener("message", (event) => {
+        if (event.source !== window.parent || event.data?.type !== "streamlit:render") return;
+        void handleRender(event.data.args || {});
       });
 
       sendToStreamlit("streamlit:componentReady", { apiVersion: 1 });
-      sendToStreamlit("streamlit:setFrameHeight", { height: 486 });
+      sendToStreamlit("streamlit:setFrameHeight", { height: 1 });
     </script>
   </body>
 </html>

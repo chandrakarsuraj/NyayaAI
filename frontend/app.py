@@ -63,6 +63,53 @@ def _firebase_web_config() -> dict[str, str]:
     }
 
 
+def _render_auth_component(show_ui: bool) -> Any:
+    """Keep the browser Firebase listener active, even on the signed-in page."""
+    firebase_config = _firebase_web_config()
+    required_settings = ("apiKey", "authDomain", "projectId", "appId")
+    if any(not firebase_config[name] for name in required_settings):
+        return None
+
+    return google_auth_component(
+        firebase_config=firebase_config,
+        auth_reset_id=st.session_state.get("auth_reset_id", 0),
+        show_ui=show_ui,
+        key="google_auth",
+        default=None,
+    )
+
+
+def _apply_auth_result(auth_result: Any) -> bool:
+    """Apply a current browser auth event; return whether the page must rerun."""
+    if not isinstance(auth_result, dict):
+        return False
+
+    current_reset_id = st.session_state.get("auth_reset_id", 0)
+    if auth_result.get("auth_reset_id") != current_reset_id:
+        return False
+
+    if auth_result.get("error"):
+        st.session_state["auth_error"] = auth_result["error"]
+        return False
+
+    id_token = auth_result.get("id_token")
+    if isinstance(id_token, str) and id_token:
+        if id_token == st.session_state.get("id_token"):
+            return False
+        st.session_state["id_token"] = id_token
+        st.session_state.pop("home_data", None)
+        st.session_state.pop("auth_error", None)
+        return True
+
+    if auth_result.get("status") == "signed_out":
+        had_session = bool(st.session_state.get("id_token"))
+        st.session_state.pop("id_token", None)
+        st.session_state.pop("home_data", None)
+        return had_session
+
+    return False
+
+
 def _request_home(id_token: str) -> tuple[dict[str, Any] | None, str | None]:
     """Call the protected FastAPI home endpoint with the Firebase ID token."""
     try:
@@ -96,19 +143,21 @@ def _sign_out() -> None:
     st.session_state.pop("id_token", None)
     st.session_state.pop("home_data", None)
     st.session_state.pop("auth_error", None)
-    st.session_state.pop("google_auth", None)
     st.session_state["auth_reset_id"] = st.session_state.get("auth_reset_id", 0) + 1
     st.rerun()
 
 
 def _show_signed_in_home(id_token: str) -> None:
+    auth_result = _render_auth_component(show_ui=False)
+    if _apply_auth_result(auth_result):
+        st.rerun()
+
     if "home_data" not in st.session_state:
         with st.spinner("Opening your NyayaAI workspace…"):
             home, error = _request_home(id_token)
         if error:
             if "sign in again" in error:
                 st.session_state.pop("id_token", None)
-                st.session_state.pop("google_auth", None)
                 st.session_state["auth_reset_id"] = (
                     st.session_state.get("auth_reset_id", 0) + 1
                 )
@@ -154,20 +203,9 @@ def _show_auth_page() -> None:
                 "FIREBASE_AUTH_DOMAIN, FIREBASE_PROJECT_ID, and FIREBASE_APP_ID."
             )
     else:
-        auth_result = google_auth_component(
-            firebase_config=firebase_config,
-            auth_reset_id=st.session_state.get("auth_reset_id", 0),
-            key="google_auth",
-            default=None,
-        )
-        if isinstance(auth_result, dict):
-            if auth_result.get("id_token"):
-                st.session_state["id_token"] = auth_result["id_token"]
-                st.session_state.pop("home_data", None)
-                st.session_state.pop("auth_error", None)
-                st.rerun()
-            if auth_result.get("error"):
-                st.session_state["auth_error"] = auth_result["error"]
+        auth_result = _render_auth_component(show_ui=True)
+        if _apply_auth_result(auth_result):
+            st.rerun()
 
     auth_error = st.session_state.get("auth_error")
     if auth_error:
