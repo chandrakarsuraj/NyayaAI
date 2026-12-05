@@ -22,6 +22,8 @@ class Config(BaseSettings):
     database_password: str | None = None
 
     openai_api_key: str | None = None
+    llm_model: str | None = None
+    
 
     model_config = SettingsConfigDict(
         env_file=Path(__file__).resolve().parent / ".env",

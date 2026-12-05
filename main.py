@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from backend.api.auth.firebase import initialize_firebase
 from backend.api.routes.health import router as health_router
 from backend.api.routes.home import router as home_router
-
+from backend.api.routes.llm_chat import router as llm_chat_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -29,3 +29,5 @@ logfire.instrument_fastapi(app)
 # Register API routers
 app.include_router(health_router, prefix="/api/v1")
 app.include_router(home_router, prefix="/api/v1")
+app.include_router(llm_chat_router, prefix="/api/v1")
+
