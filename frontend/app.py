@@ -35,16 +35,77 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-      [data-testid="stAppViewContainer"] {
-        background:
-          radial-gradient(ellipse at 50% 7%, rgba(220, 198, 151, .20), transparent 40%),
-          #f7f6f2;
+      :root {
+        color-scheme: dark;
+        --page: #212121;
+        --surface: #2f2f2f;
+        --surface-hover: #3a3a3a;
+        --ink: #ececec;
+        --muted: #a0a0a0;
+        --line: #424242;
+      }
+      [data-testid="stAppViewContainer"],
+      [data-testid="stMain"],
+      [data-testid="stMainBlockContainer"] {
+        background: var(--page);
+        color: var(--ink);
       }
       [data-testid="stHeader"], [data-testid="stToolbar"] { visibility: hidden; }
-      [data-testid="stMainBlockContainer"] { padding: 8vh 1rem 3rem; }
-      .home-brand { color: #172f3b; font-weight: 700; letter-spacing: -.03em; }
+      [data-testid="stMainBlockContainer"] {
+        max-width: 900px;
+        padding: 1rem 1.25rem 8rem;
+      }
+      .home-brand {
+        color: var(--ink);
+        font-size: 1.15rem;
+        font-weight: 700;
+        letter-spacing: -.04em;
+      }
+      [data-testid="stChatMessage"] {
+        border: 0;
+        border-radius: 18px;
+        color: var(--ink);
+        margin: .4rem auto;
+        max-width: 790px;
+        padding: 1rem 1.15rem;
+      }
+      [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-user"]) {
+        background: var(--surface);
+      }
+      [data-testid="stChatMessage"] [data-testid="stChatMessageContent"] {
+        color: var(--ink);
+        line-height: 1.7;
+      }
+      [data-testid="stChatInput"] {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, .18);
+        margin: 0 auto;
+        max-width: 850px;
+      }
+      [data-testid="stChatInput"] textarea {
+        color: var(--ink);
+        padding: .8rem .35rem;
+      }
+      [data-testid="stChatInput"] textarea::placeholder { color: var(--muted); }
+      .stButton > button {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        color: var(--ink);
+        min-height: 2.7rem;
+        transition: background .15s ease, border-color .15s ease;
+      }
+      .stButton > button:hover {
+        background: var(--surface-hover);
+        border-color: #5a5a5a;
+        color: var(--ink);
+      }
+      [data-testid="stCaptionContainer"] { color: var(--muted); }
       @media (max-width: 520px) {
-        [data-testid="stMainBlockContainer"] { padding-top: 5vh; }
+        [data-testid="stMainBlockContainer"] { padding: .8rem 1rem 7rem; }
+        [data-testid="stChatMessage"] { padding: .8rem .65rem; }
       }
     </style>
     """,
@@ -98,6 +159,7 @@ def _apply_auth_result(auth_result: Any) -> bool:
             return False
         st.session_state["id_token"] = id_token
         st.session_state.pop("home_data", None)
+        st.session_state.pop("chat_messages", None)
         st.session_state.pop("auth_error", None)
         return True
 
@@ -139,9 +201,35 @@ def _request_home(id_token: str) -> tuple[dict[str, Any] | None, str | None]:
     return result, None
 
 
+def _stream_chat_response(message: str):
+    """Yield text chunks from the FastAPI server-sent event response."""
+    try:
+        with httpx.stream(
+            "POST",
+            f"{API_BASE_URL}/api/v1/chat",
+            json={"message": message},
+            timeout=httpx.Timeout(connect=10.0, read=None, write=10.0, pool=10.0),
+        ) as response:
+            if not response.is_success:
+                raise RuntimeError(
+                    f"The chat API returned an error (HTTP {response.status_code})."
+                )
+
+            for line in response.iter_lines():
+                if line.startswith("data:"):
+                    chunk = line[5:].removeprefix(" ")
+                    if chunk:
+                        yield chunk
+    except httpx.RequestError as error:
+        raise RuntimeError(
+            "Could not connect to the NyayaAI chat API. Check that FastAPI is running."
+        ) from error
+
+
 def _sign_out() -> None:
     st.session_state.pop("id_token", None)
     st.session_state.pop("home_data", None)
+    st.session_state.pop("chat_messages", None)
     st.session_state.pop("auth_error", None)
     st.session_state["auth_reset_id"] = st.session_state.get("auth_reset_id", 0) + 1
     st.rerun()
@@ -171,22 +259,47 @@ def _show_signed_in_home(id_token: str) -> None:
             return
         st.session_state["home_data"] = home
 
-    home = st.session_state["home_data"]
-    with st.container(border=True):
-        left, right = st.columns([4, 1], vertical_alignment="center")
-        with left:
-            st.markdown(
-                '<div class="home-brand">⚖️ NyayaAI</div>', unsafe_allow_html=True
-            )
-        with right:
-            if st.button("Sign out", key="sign_out"):
+    if "chat_messages" not in st.session_state:
+        st.session_state["chat_messages"] = []
+
+    brand, actions = st.columns([5, 2], vertical_alignment="center")
+    with brand:
+        st.markdown('<div class="home-brand">⚖️ NyayaAI</div>', unsafe_allow_html=True)
+    with actions:
+        new_chat, sign_out = st.columns(2)
+        with new_chat:
+            if st.button("New chat", key="clear_chat", use_container_width=True):
+                st.session_state["chat_messages"] = []
+        with sign_out:
+            if st.button("Sign out", key="sign_out", use_container_width=True):
                 _sign_out()
 
-        st.title("Your legal research workspace")
-        st.write(home.get("message", "Welcome to NyayaAI"))
-        user = home.get("user")
-        if isinstance(user, dict) and user.get("email"):
-            st.caption(f"Signed in as {user['email']}")
+    for message in st.session_state["chat_messages"]:
+        avatar = "⚖️" if message["role"] == "assistant" else "👤"
+        with st.chat_message(message["role"], avatar=avatar):
+            st.markdown(message["content"])
+
+    prompt = st.chat_input("Message NyayaAI…")
+
+    if prompt:
+        st.session_state["chat_messages"].append(
+            {"role": "user", "content": prompt}
+        )
+        with st.chat_message("user", avatar="👤"):
+            st.markdown(prompt)
+
+        with st.chat_message("assistant", avatar="⚖️"):
+            try:
+                answer = st.write_stream(_stream_chat_response(prompt))
+            except RuntimeError as error:
+                st.error(str(error))
+            else:
+                if not answer:
+                    answer = "I couldn't produce a response. Please try again."
+                    st.info(answer)
+                st.session_state["chat_messages"].append(
+                    {"role": "assistant", "content": answer}
+                )
 
 
 def _show_auth_page() -> None:
