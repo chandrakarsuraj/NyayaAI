@@ -9,10 +9,12 @@ dependencies = [
     "fastapi>=0.165.1",
     "firebase-admin>=7.8.0",
     "httpx>=0.28.1",
+    "logfire[fastapi,system-metrics]>=6.1.0",
     "mypy>=2.4.1",
     "pydantic-settings>=2.0.0",
     "streamlit>=1.68.0",
     "unicorn>=2.1.4",
+    "uvicorn>=0.55.0",
 ]
 
 [dependency-groups]

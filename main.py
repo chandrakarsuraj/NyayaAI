@@ -1,10 +1,11 @@
 from contextlib import asynccontextmanager
 
+import logfire
 from fastapi import FastAPI
 
+from backend.api.auth.firebase import initialize_firebase
 from backend.api.routes.health import router as health_router
 from backend.api.routes.home import router as home_router
-from backend.api.auth.firebase import initialize_firebase
 
 
 @asynccontextmanager
@@ -20,6 +21,10 @@ app = FastAPI(
     lifespan=lifespan,
     docs_url="/docs",
 )
+
+logfire.configure()
+logfire.instrument_system_metrics()
+logfire.instrument_fastapi(app)
 
 # Register API routers
 app.include_router(health_router, prefix="/api/v1")
