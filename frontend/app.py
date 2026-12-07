@@ -7,6 +7,7 @@ import os
 import sys
 from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
 import httpx
 import streamlit as st
@@ -160,6 +161,7 @@ def _apply_auth_result(auth_result: Any) -> bool:
         st.session_state["id_token"] = id_token
         st.session_state.pop("home_data", None)
         st.session_state.pop("chat_messages", None)
+        st.session_state.pop("chat_thread_id", None)
         st.session_state.pop("auth_error", None)
         return True
 
@@ -167,6 +169,8 @@ def _apply_auth_result(auth_result: Any) -> bool:
         had_session = bool(st.session_state.get("id_token"))
         st.session_state.pop("id_token", None)
         st.session_state.pop("home_data", None)
+        st.session_state.pop("chat_messages", None)
+        st.session_state.pop("chat_thread_id", None)
         return had_session
 
     return False
@@ -201,13 +205,13 @@ def _request_home(id_token: str) -> tuple[dict[str, Any] | None, str | None]:
     return result, None
 
 
-def _stream_chat_response(message: str):
+def _stream_chat_response(message: str, thread_id: str):
     """Yield text chunks from the FastAPI server-sent event response."""
     try:
         with httpx.stream(
             "POST",
             f"{API_BASE_URL}/api/v1/chat",
-            json={"message": message},
+            json={"message": message, "thread_id": thread_id},
             timeout=httpx.Timeout(connect=10.0, read=None, write=10.0, pool=10.0),
         ) as response:
             if not response.is_success:
@@ -261,6 +265,8 @@ def _show_signed_in_home(id_token: str) -> None:
 
     if "chat_messages" not in st.session_state:
         st.session_state["chat_messages"] = []
+    if "chat_thread_id" not in st.session_state:
+        st.session_state["chat_thread_id"] = str(uuid4())
 
     brand, actions = st.columns([5, 2], vertical_alignment="center")
     with brand:
@@ -270,6 +276,7 @@ def _show_signed_in_home(id_token: str) -> None:
         with new_chat:
             if st.button("New chat", key="clear_chat", use_container_width=True):
                 st.session_state["chat_messages"] = []
+                st.session_state["chat_thread_id"] = str(uuid4())
         with sign_out:
             if st.button("Sign out", key="sign_out", use_container_width=True):
                 _sign_out()
@@ -290,7 +297,9 @@ def _show_signed_in_home(id_token: str) -> None:
 
         with st.chat_message("assistant", avatar="⚖️"):
             try:
-                answer = st.write_stream(_stream_chat_response(prompt))
+                answer = st.write_stream(
+                    _stream_chat_response(prompt, st.session_state["chat_thread_id"])
+                )
             except RuntimeError as error:
                 st.error(str(error))
             else:

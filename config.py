@@ -24,6 +24,8 @@ class Config(BaseSettings):
     openai_api_key: str | None = None
     llm_model: str | None = None
     
+    redis_host: str | None = None
+    redis_port: int | None = None
 
     model_config = SettingsConfigDict(
         env_file=Path(__file__).resolve().parent / ".env",

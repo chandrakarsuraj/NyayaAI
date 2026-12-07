@@ -2,7 +2,7 @@ from contextlib import asynccontextmanager
 
 import logfire
 from fastapi import FastAPI
-
+from backend.agents.legal_agent import agent_lifespan
 from backend.api.auth.firebase import initialize_firebase
 from backend.api.routes.health import router as health_router
 from backend.api.routes.home import router as home_router
@@ -11,7 +11,11 @@ from backend.api.routes.llm_chat import router as llm_chat_router
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     initialize_firebase()
-    yield
+
+    async with agent_lifespan(app):
+        yield
+
+    
 
 
 app = FastAPI(
