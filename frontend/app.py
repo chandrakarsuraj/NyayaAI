@@ -50,7 +50,6 @@ st.markdown(
         background: var(--page);
         color: var(--ink);
       }
-      [data-testid="stToolbar"] { visibility: hidden; }
       [data-testid="stHeader"] { background: transparent; }
       [data-testid="stSidebar"] {
         background: #191919;
