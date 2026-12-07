@@ -8,6 +8,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     String,
+    false,
 )
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
@@ -90,6 +91,13 @@ class Conversation(Base):
         Boolean,
         nullable=False,
         default=False,
+    )
+
+    is_deleted = Column(
+        Boolean,
+        nullable=False,
+        default=False,
+        server_default=false(),
     )
 
     created_at = Column(
