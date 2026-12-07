@@ -9,6 +9,7 @@ from contextlib import asynccontextmanager
 from backend.agents.model import llm_model
 from langchain.agents import create_agent
 from langchain.tools import tool
+from langchain.agents.middleware import SummarizationMiddleware
 load_dotenv()
 
 
@@ -23,13 +24,18 @@ async def agent_lifespan(app: FastAPI):
         store = AsyncPostgresStore(pool)
 
         await checkpointer.setup()
-        await store.setup()
         # Create legal agent
         legal_agent = create_agent(
             model=llm_model,
             tools=[],
             checkpointer=checkpointer,
-            store=store,
+            middleware=[
+                SummarizationMiddleware(
+                    model=llm_model,
+                    trigger=("tokens", 4000),
+                    keep=("messages", 20),
+                )
+            ],
         )
 
         # Expose resources to FastAPI

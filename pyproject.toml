@@ -5,6 +5,7 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "alembic>=1.20.1",
     "datetime>=6.0",
     "fastapi>=0.165.1",
     "firebase-admin>=7.8.0",
@@ -19,6 +20,7 @@ dependencies = [
     "mypy>=2.4.1",
     "psycopg[binary,pool]>=3.3.9",
     "pydantic-settings>=2.0.0",
+    "sqlalchemy>=2.1.10",
     "streamlit>=1.68.0",
     "unicorn>=2.1.4",
     "uvicorn>=0.55.0",
