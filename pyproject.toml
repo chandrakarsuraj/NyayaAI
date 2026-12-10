@@ -19,6 +19,7 @@ dependencies = [
     "litellm>=1.112.2",
     "logfire[fastapi,litellm,system-metrics]>=6.1.0",
     "mypy>=2.4.1",
+    "pgvector>=0.5.1",
     "psycopg[binary,pool]>=3.3.9",
     "pydantic-settings>=2.0.0",
     "sqlalchemy>=2.1.10",
