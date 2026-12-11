@@ -202,4 +202,4 @@ class Document(Base):
         nullable=False,
     )
 
-    case = relationship("Case", back_populates="documents")
+    case = relationship("Cases", back_populates="documents")

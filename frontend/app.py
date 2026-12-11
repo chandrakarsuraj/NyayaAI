@@ -333,40 +333,61 @@ def _messages_for_ui(history: dict[str, Any]) -> list[dict[str, str]]:
 
 
 def _send_chat_message(id_token: str, message: str, thread_id: str) -> str:
-    """Send a message to an existing server-owned conversation."""
+    """Send a message to the streaming chat endpoint and collect its SSE output."""
     try:
-        response = httpx.post(
-            f"{API_BASE_URL}/api/v1/conversations/{thread_id}/messages",
+        with httpx.stream(
+            "POST",
+            f"{API_BASE_URL}/api/v1/chat",
             headers={"Authorization": f"Bearer {id_token}"},
-            json={"message": message},
+            json={"message": message, "thread_id": thread_id},
             timeout=httpx.Timeout(connect=10.0, read=120.0, write=10.0, pool=10.0),
-        )
+        ) as response:
+            if response.status_code == 401:
+                raise RuntimeError(
+                    "Your sign-in session could not be verified. Please sign in again."
+                )
+            if not response.is_success:
+                raise RuntimeError(
+                    f"The chat API returned an error (HTTP {response.status_code})."
+                )
+            if "text/event-stream" not in response.headers.get("content-type", ""):
+                raise RuntimeError("The chat API returned an invalid response format.")
+
+            answer_parts: list[str] = []
+            event_name = "message"
+            data_lines: list[str] = []
+
+            def finish_event() -> None:
+                nonlocal event_name, data_lines
+                if event_name == "error":
+                    raise RuntimeError("The chat API failed while generating a response.")
+                if data_lines:
+                    answer_parts.append("\n".join(data_lines))
+                event_name = "message"
+                data_lines = []
+
+            for line in response.iter_lines():
+                if not line:
+                    finish_event()
+                    continue
+                if line.startswith(":"):
+                    continue
+
+                field, separator, value = line.partition(":")
+                if separator and value.startswith(" "):
+                    value = value[1:]
+                if field == "event":
+                    event_name = value
+                elif field == "data":
+                    data_lines.append(value)
+
+            if data_lines or event_name != "message":
+                finish_event()
+            return "".join(answer_parts)
     except httpx.RequestError as error:
         raise RuntimeError(
             "Could not connect to the NyayaAI API. Check that FastAPI is running."
         ) from error
-
-    if response.status_code == 401:
-        raise RuntimeError("Your sign-in session could not be verified. Please sign in again.")
-    if not response.is_success:
-        raise RuntimeError(
-            f"The conversation API returned an error (HTTP {response.status_code})."
-        )
-
-    try:
-        result = response.json()
-        content = result["assistant_response"]["content"]
-    except (KeyError, TypeError, ValueError):
-        raise RuntimeError("The NyayaAI API returned an invalid response.") from None
-    if isinstance(content, str):
-        return content
-    if isinstance(content, list):
-        return "\n".join(
-            block["text"]
-            for block in content
-            if isinstance(block, dict) and isinstance(block.get("text"), str)
-        )
-    return str(content)
 
 
 def _sign_out() -> None:

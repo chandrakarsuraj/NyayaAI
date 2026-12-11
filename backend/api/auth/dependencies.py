@@ -1,15 +1,19 @@
 """Dependencies that bind Firebase identities to application users."""
 
+import logging
 from typing import Annotated, Any
 
-from backend.api.routes.home import get_current_user
-from backend.database.session import get_db_session
-from datamodel.models.public import User
 from fastapi import Depends, HTTPException
 from sqlalchemy import func
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from backend.api.routes.home import get_current_user
+from backend.database.session import get_db_session
+from datamodel.models.public import User
+
+logger = logging.getLogger(__name__)
 
 
 async def get_authenticated_db_user(
@@ -40,7 +44,14 @@ async def get_authenticated_db_user(
     try:
         user = (await session.scalars(statement)).one()
         await session.commit()
-    except SQLAlchemyError:
+    except SQLAlchemyError as error:
+        original_error = getattr(error, "orig", None)
+        logger.error(
+            "Authenticated DB user resolution failed: error_type=%s sqlstate=%s",
+            type(original_error).__name__ if original_error is not None else type(error).__name__,
+            getattr(original_error, "sqlstate", None)
+            or getattr(original_error, "pgcode", None),
+        )
         await session.rollback()
         raise HTTPException(
             status_code=503,

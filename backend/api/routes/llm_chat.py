@@ -17,9 +17,13 @@ from backend.services.conversations import (
     conversation_service,
 )
 from datamodel.models.public import User
-
+from rag.rag_factory import RAGFactory
+from backend.agents.model import llm_model
+from config import config
 logger = logging.getLogger(__name__)
 router = APIRouter()
+
+
 
 
 @router.post("/chat")
@@ -30,6 +34,7 @@ async def chat(
     user: Annotated[User, Depends(get_authenticated_db_user)],
 ):
     logfire.info("Chat endpoint called")
+    logfire.info(f"Chat endpoint called with thread_id={chat_request.thread_id}")
     try:
         conversation = await conversation_service.get_owned(
             session,
@@ -48,22 +53,24 @@ async def chat(
             detail="Conversation database is unavailable",
         ) from None
 
-    legal_agent = request.app.state.legal_agent
+    # legal_agent = request.app.state.legal_agent
     agent_config = {"configurable": {"thread_id": str(conversation.id)}}
+
+    rag_pipeline = RAGFactory.create(
+        strategy=config.rag_strategy,
+    )
+    logfire.info(f"Using RAG strategy: {config.rag_strategy}")
 
     async def generate():
         try:
-            async for token, _metadata in legal_agent.astream(
-                {"messages": [{"role": "user", "content": chat_request.message}]},
+            async for token, _metadata in rag_pipeline.generate(
+                query=chat_request.message,
                 config=agent_config,
-                stream_mode="messages",
             ):
-                if token.content:
-                    yield f"data: {token.content}\n\n"
-            await conversation_service.touch(session, conversation)
+                yield f"data: {token.content}\n\n"
+
         except Exception:
-            await session.rollback()
-            logger.exception("Streaming chat execution failed")
+            logfire.exception("Streaming chat execution failed")
             yield "event: error\ndata: Chat request failed\n\n"
 
     return StreamingResponse(

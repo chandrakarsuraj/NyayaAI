@@ -24,7 +24,8 @@ class Config(BaseSettings):
     openai_api_key: str | None = None
     llm_model: str | None = None
     embedding_model: str | None = None
-    
+    rag_strategy: str = "naive"
+
     redis_host: str | None = None
     redis_port: int | None = None
 
