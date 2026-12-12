@@ -54,7 +54,7 @@ async def chat(
         ) from None
 
     # legal_agent = request.app.state.legal_agent
-    agent_config = {"configurable": {"thread_id": str(conversation.id)}}
+    agent_config = {"configurable": {"thread_id": str(conversation.id), "user_id": user.firebase_uid,}}
 
     rag_pipeline = RAGFactory.create(
         strategy=config.rag_strategy,

@@ -12,7 +12,12 @@ from langchain_openai import OpenAIEmbeddings
 from langchain_postgres import PGVector
 from langchain.agents.middleware import SummarizationMiddleware
 import logfire
+from rag.memory.service import MemoryService
+from rag.memory.memory_manager import memory_manager
+from langmem import create_search_memory_tool
+
 load_dotenv()
+
 
 class NaiveRAGPipeline(BaseRAGPipeline):
     def __init__(self):
@@ -54,10 +59,14 @@ class NaiveRAGPipeline(BaseRAGPipeline):
                 ]
             )
             logfire.info(f"Retrieved legal context: {context}")
+            memory_search_tool = create_search_memory_tool(
+                namespace=("memories", "{user_id}"),
+                store=store,
+            )
             # Create legal agent
             legal_agent = create_agent(
                 model=llm_model,
-                tools=[],
+                tools=[memory_search_tool],
                 checkpointer=checkpointer,
                 store=store,
                 middleware=[
@@ -76,11 +85,30 @@ class NaiveRAGPipeline(BaseRAGPipeline):
             User Question:
             {query}
             """
-
+            answer_parts = []
             async for token, metadata in legal_agent.astream(
                 {"messages": [{"role": "user", "content": message}]},
                 config=config,
                 stream_mode="messages",
             ):
+                if isinstance(token.content, str):
+                    answer_parts.append(token.content)
                 if token.content:
                     yield token, metadata
+
+            conversation = [
+                {"role": "user", "content": query},
+                {
+                    "role": "assistant",
+                    "content": "".join(answer_parts),
+                },
+            ]
+            logfire.info(f"Storing conversation in memory: {conversation}")
+            memory_service = MemoryService(
+            memory_manager=memory_manager,
+            store=store,
+            )
+            memory_service.submit(
+                messages=conversation,
+                config=config,
+            )

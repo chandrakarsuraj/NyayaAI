@@ -21,6 +21,7 @@ dependencies = [
     "langchain-postgres>=0.0.19",
     "langchain-text-splitters>=1.2.0",
     "langgraph-checkpoint-postgres>=3.2.1",
+    "langmem>=0.0.30",
     "litellm>=1.112.2",
     "logfire[fastapi,litellm,system-metrics]>=6.1.0",
     "mypy>=2.4.1",

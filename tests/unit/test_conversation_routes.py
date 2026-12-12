@@ -301,6 +301,36 @@ def test_existing_streaming_chat_checks_conversation_ownership() -> None:
     assert agent.streamed == []
 
 
+def test_streaming_chat_endpoint_returns_rag_output(monkeypatch) -> None:
+    user = _user()
+    conversation = _conversation(user)
+    session = FakeSession(scalar_results=[conversation])
+
+    class FakeRagPipeline:
+        async def generate(self, *, query, config):
+            assert query == "Find the relevant case"
+            assert config["configurable"]["thread_id"] == str(conversation.id)
+            yield AIMessage(content="A streamed legal answer"), {}
+
+    monkeypatch.setattr(
+        "backend.api.routes.llm_chat.RAGFactory.create",
+        lambda strategy: FakeRagPipeline(),
+    )
+
+    with _client(session, user=user) as client:
+        response = client.post(
+            "/api/v1/chat",
+            json={
+                "message": "Find the relevant case",
+                "thread_id": str(conversation.id),
+            },
+        )
+
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/event-stream")
+    assert response.text == "data: A streamed legal answer\n\n"
+
+
 def test_user_can_rename_and_soft_delete_owned_conversation() -> None:
     user = _user()
     conversation = _conversation(user)

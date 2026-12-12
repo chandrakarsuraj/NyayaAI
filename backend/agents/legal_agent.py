@@ -24,6 +24,7 @@ async def agent_lifespan(app: FastAPI):
         store = AsyncPostgresStore(pool)
 
         await checkpointer.setup()
+        await store.setup()
         # Create legal agent
         legal_agent = create_agent(
             model=llm_model,
