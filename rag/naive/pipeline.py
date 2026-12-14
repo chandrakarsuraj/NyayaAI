@@ -28,7 +28,7 @@ class NaiveRAGPipeline(BaseRAGPipeline):
  
     async def generate(self, query: str, config: dict):
         # Implementation for generating response
-        
+        logfire.info(f"NaiveRAGPipeline: Generating response for query: {query}")
         async with get_database_pool() as pool:
 
             # Initialize persistence
