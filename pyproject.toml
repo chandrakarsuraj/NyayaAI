@@ -25,6 +25,7 @@ dependencies = [
     "litellm>=1.112.2",
     "logfire[fastapi,litellm,system-metrics]>=6.1.0",
     "mypy>=2.4.1",
+    "nemoguardrails>=0.25.0",
     "pathlib>=1.0.1",
     "pgvector>=0.2.5,<0.4",
     "psycopg[binary,pool]>=3.3.9",

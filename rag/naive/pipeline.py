@@ -15,7 +15,7 @@ import logfire
 from rag.memory.service import MemoryService
 from rag.memory.memory_manager import memory_manager
 from langmem import create_search_memory_tool
-
+from rag.guardrails.service import guardrails
 load_dotenv()
 
 
@@ -70,6 +70,7 @@ class NaiveRAGPipeline(BaseRAGPipeline):
                 checkpointer=checkpointer,
                 store=store,
                 middleware=[
+                    guardrails,
                     SummarizationMiddleware(
                         model=llm_model,
                         trigger=("tokens", 4000),
