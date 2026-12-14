@@ -70,7 +70,7 @@ class NaiveRAGPipeline(BaseRAGPipeline):
                 checkpointer=checkpointer,
                 store=store,
                 middleware=[
-                    guardrails,
+                    # guardrails,
                     SummarizationMiddleware(
                         model=llm_model,
                         trigger=("tokens", 4000),
