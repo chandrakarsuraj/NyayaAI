@@ -1,6 +1,6 @@
 from rag.naive.pipeline import NaiveRAGPipeline
 from rag.hybrid.pipeline import HybridRAGPipeline
-
+from rag.agentic.pipeline import AgenticRAGPipeline
 class RAGFactory:
 
     @staticmethod
@@ -9,6 +9,8 @@ class RAGFactory:
         strategies = {
             "naive": NaiveRAGPipeline,
             "hybrid": HybridRAGPipeline,
+            "agentic": AgenticRAGPipeline,
+            
         }
 
         pipeline = strategies.get(strategy)
