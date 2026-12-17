@@ -30,6 +30,7 @@ from sqlalchemy.dialects.postgresql import UUID, JSONB
 from pgvector.sqlalchemy import Vector
 from sqlalchemy.orm import relationship
 
+
 class User(Base):
     __tablename__ = "users"
     __table_args__ = {"schema": "public"}
@@ -133,8 +134,6 @@ class Conversation(Base):
     )
 
 
-
-
 class Cases(Base):
     __tablename__ = "cases"
 
@@ -163,7 +162,7 @@ class Cases(Base):
         default=lambda: datetime.now(timezone.utc),
         nullable=False,
     )
-    updated_at =  Column(
+    updated_at = Column(
         DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),
         onupdate=lambda: datetime.now(timezone.utc),
