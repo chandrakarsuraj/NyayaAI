@@ -1,4 +1,3 @@
-
 from collections import defaultdict
 
 
@@ -12,7 +11,6 @@ def reciprocal_rank_fusion(
 
     for results in result_lists:
         for rank, doc in enumerate(results, start=1):
-
             doc_id = doc.metadata.get("id") or doc.page_content
 
             scores[doc_id] += 1 / (k + rank)

@@ -64,4 +64,5 @@ asyncio_default_fixture_loop_scope = "function"
 [tool.uv.workspace]
 members = [
     "datamodel",
+    "rag",
 ]

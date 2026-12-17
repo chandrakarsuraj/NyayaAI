@@ -1,15 +1,11 @@
-from deepeval.metrics import (
-    AnswerRelevancyMetric,
-    FaithfulnessMetric,
-    ContextualRelevancyMetric,
-    ContextualPrecisionMetric,
-    ContextualRecallMetric,
-)
 import asyncio
 import json
 from pathlib import Path
 
 from deepeval import evaluate
+from deepeval.metrics import (AnswerRelevancyMetric, ContextualPrecisionMetric,
+                              ContextualRecallMetric,
+                              ContextualRelevancyMetric, FaithfulnessMetric)
 from deepeval.test_case import LLMTestCase
 
 from rag.naive.pipeline import NaiveRAGPipeline
@@ -25,10 +21,7 @@ def get_metrics():
     ]
 
 
-DATASET_PATH = (
-    Path(__file__).parent / "goldens" / "dataset.json"
-)
-
+DATASET_PATH = Path(__file__).parent / "goldens" / "dataset.json"
 
 
 async def run_evaluation():
@@ -41,7 +34,6 @@ async def run_evaluation():
     test_cases = []
 
     for golden_case in dataset:
-
         question = golden_case["input"]
         expected_output = golden_case["expected_output"]
 
@@ -81,4 +73,3 @@ async def run_evaluation():
 
 if __name__ == "__main__":
     asyncio.run(run_evaluation())
-

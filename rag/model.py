@@ -1,9 +1,10 @@
 import os
 
-from dotenv import load_dotenv
-from litellm import Router
-from langchain_litellm import ChatLiteLLMRouter
 import logfire
+from dotenv import load_dotenv
+from langchain_litellm import ChatLiteLLMRouter
+from litellm import Router
+
 load_dotenv()
 
 logfire.configure()
@@ -18,7 +19,6 @@ model_list = [
             "api_key": os.getenv("OPENAI_API_KEY4"),
         },
     },
-
     # Fallback 1: Anthropic
     {
         "model_name": "nyaya-chat-fallback",
@@ -34,7 +34,6 @@ model_list = [
             "api_key": os.getenv("ANTHROPIC_API_KEY2"),
         },
     },
-
     # Fallback 2: Grok
     {
         "model_name": "grok-fallback",
@@ -43,16 +42,12 @@ model_list = [
             "api_key": os.getenv("XAI_API_KEY"),
         },
     },
-
     # Fallback 3: Ollama
     {
         "model_name": "ollama-fallback",
         "litellm_params": {
             "model": f"ollama/{os.getenv('OLLAMA_MODEL', 'llama3.2')}",
-            "api_base": os.getenv(
-                "OLLAMA_API_BASE",
-                "http://localhost:11434"
-            ),
+            "api_base": os.getenv("OLLAMA_API_BASE", "http://localhost:11434"),
         },
     },
 ]
@@ -78,4 +73,4 @@ llm_router = Router(
     allowed_fails=5,
     cooldown_time=30,
 )
-llm_model = ChatLiteLLMRouter(model="nyaya-chat" , router=llm_router, streaming=True)
+llm_model = ChatLiteLLMRouter(model="nyaya-chat", router=llm_router, streaming=True)

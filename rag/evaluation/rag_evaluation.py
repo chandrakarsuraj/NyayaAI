@@ -1,4 +1,3 @@
-
 import asyncio
 import json
 from pathlib import Path
@@ -6,9 +5,8 @@ from pathlib import Path
 from deepeval import evaluate
 from deepeval.test_case import LLMTestCase
 
-from rag.evaluation.rag_adapter import RAGAdapter
 from rag.evaluation.metrics import get_metrics
-
+from rag.evaluation.rag_adapter import RAGAdapter
 
 BASE_DIR = Path(__file__).resolve().parent
 GOLDEN_SET_PATH = BASE_DIR / "goldens" / "dataset.json"
@@ -32,9 +30,7 @@ def load_golden_dataset() -> list[dict]:
         missing = required_fields - record.keys()
 
         if missing:
-            raise ValueError(
-                f"Golden record {index} is missing fields: {missing}"
-            )
+            raise ValueError(f"Golden record {index} is missing fields: {missing}")
 
     return dataset
 
@@ -82,16 +78,18 @@ async def build_test_cases() -> list[LLMTestCase]:
 
             test_cases.append(test_case)
 
-            saved_results.append({
-                "test_case_id": index,
-                "input": query,
-                "actual_output": actual_output,
-                "expected_output": golden["expected_output"],
-                "context": golden["context"],
-                "retrieval_context": retrieval_context,
-                "source_file": golden.get("source_file"),
-                "status": "success",
-            })
+            saved_results.append(
+                {
+                    "test_case_id": index,
+                    "input": query,
+                    "actual_output": actual_output,
+                    "expected_output": golden["expected_output"],
+                    "context": golden["context"],
+                    "retrieval_context": retrieval_context,
+                    "source_file": golden.get("source_file"),
+                    "status": "success",
+                }
+            )
 
             print(f"Retrieved chunks: {len(retrieval_context)}")
             print(f"Generated answer: {actual_output[:300]}")
@@ -99,15 +97,17 @@ async def build_test_cases() -> list[LLMTestCase]:
         except Exception as exc:
             print(f"Test case failed: {exc}")
 
-            saved_results.append({
-                "test_case_id": index,
-                "input": query,
-                "expected_output": golden["expected_output"],
-                "context": golden["context"],
-                "source_file": golden.get("source_file"),
-                "status": "failed",
-                "error": str(exc),
-            })
+            saved_results.append(
+                {
+                    "test_case_id": index,
+                    "input": query,
+                    "expected_output": golden["expected_output"],
+                    "context": golden["context"],
+                    "source_file": golden.get("source_file"),
+                    "status": "failed",
+                    "error": str(exc),
+                }
+            )
 
         finally:
             # Save progress after every test case.
@@ -129,16 +129,12 @@ async def run_evaluation():
         saved_results = json.load(file)
 
     successful_records = [
-        record for record in saved_results
-        if record["status"] == "success"
+        record for record in saved_results if record["status"] == "success"
     ]
 
     metrics = get_metrics()
 
-    overall_scores = {
-        metric.__class__.__name__: []
-        for metric in metrics
-    }
+    overall_scores = {metric.__class__.__name__: [] for metric in metrics}
 
     print("\nStarting DeepEval metrics...")
 
@@ -172,9 +168,7 @@ async def run_evaluation():
                 print(f"{metric_name}: {score}")
 
             except Exception as exc:
-                record["metrics"][metric_name] = {
-                    "error": str(exc)
-                }
+                record["metrics"][metric_name] = {"error": str(exc)}
 
         # Save progress after each test case.
         save_results(saved_results)
@@ -184,9 +178,7 @@ async def run_evaluation():
 
     for metric_name, scores in overall_scores.items():
         overall_metrics[metric_name] = {
-            "average_score": (
-                sum(scores) / len(scores) if scores else None
-            ),
+            "average_score": (sum(scores) / len(scores) if scores else None),
             "evaluated_test_cases": len(scores),
         }
 

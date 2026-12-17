@@ -1,13 +1,10 @@
-
+from rag.database import get_database_url
 from langchain_core.documents import Document
 from langchain_openai import OpenAIEmbeddings
 from langchain_postgres import PGVector
 
-from database import get_database_url
-
 
 class NaiveRetriever:
-
     def __init__(self):
         self.embeddings = OpenAIEmbeddings(
             model="text-embedding-3-small",

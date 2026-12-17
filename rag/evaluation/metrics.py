@@ -1,11 +1,6 @@
-
-from deepeval.metrics import (
-    AnswerRelevancyMetric,
-    FaithfulnessMetric,
-    ContextualRelevancyMetric,
-    ContextualPrecisionMetric,
-    ContextualRecallMetric,
-)
+from deepeval.metrics import (AnswerRelevancyMetric, ContextualPrecisionMetric,
+                              ContextualRecallMetric,
+                              ContextualRelevancyMetric, FaithfulnessMetric)
 
 
 def get_metrics():

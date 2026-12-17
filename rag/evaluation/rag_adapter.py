@@ -1,4 +1,3 @@
-
 import uuid
 from typing import Any
 
@@ -48,9 +47,7 @@ class RAGAdapter:
                     if isinstance(item, str):
                         answer_parts.append(item)
 
-                    elif isinstance(item, dict) and isinstance(
-                        item.get("text"), str
-                    ):
+                    elif isinstance(item, dict) and isinstance(item.get("text"), str):
                         answer_parts.append(item["text"])
 
         actual_output = "".join(answer_parts).strip()
