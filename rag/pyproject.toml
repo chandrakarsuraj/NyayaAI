@@ -29,3 +29,15 @@ dev = [
     "isort>=9.0.2",
     "ruff>=0.17.6",
 ]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = [
+    "naive*",
+    "memory*",
+    "hybrid*",
+    "agentic*",
+    "guardrails*",
+    "evaluation*",
+]
+exclude = ["tests*"]

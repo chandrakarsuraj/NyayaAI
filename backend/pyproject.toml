@@ -1,5 +1,5 @@
 [project]
-name = "nyayaai"
+name = "backend"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
@@ -9,6 +9,7 @@ dependencies = [
     "asyncpg>=0.32.0",
     "beautifulsoup4>=4.15.0",
     "chromadb>=1.5.9",
+    "datamodel",
     "datetime>=6.0",
     "deepeval>=3",
     "fastapi>=0.165.1",
@@ -36,6 +37,7 @@ dependencies = [
     "pydantic-settings>=2.0.0",
     "pymupdf>=2.2",
     "pypdf>=6,<7",
+    "rag",
     "rich>=14.3.4",
     "sqlalchemy>=2.1.10",
     "streamlit>=1.68.0",
@@ -43,26 +45,6 @@ dependencies = [
     "uvicorn>=0.55.0",
 ]
 
-[dependency-groups]
-dev = [
-    "chromadb>=1.5.9",
-    "deepeval>=2.5.5",
-    "langchain-community>=0.4.2",
-    "langchain-core>=1.9.1",
-    "langchain-text-splitters>=1.2.0",
-    "mypy>=2.4.1",
-    "pytest>=9.2.0",
-    "pytest-asyncio>=1.5.0",
-    "pytest-cov>=7.1.0",
-    "ruff>=0.17.6",
-]
-
-[tool.pytest.ini_options]
-pythonpath = ["."]
-asyncio_default_fixture_loop_scope = "function"
-
-[tool.uv.workspace]
-members = [
-    "datamodel",
-    "rag",
-]
+[tool.uv.sources]
+datamodel = { workspace = true, editable = true }
+rag = { workspace = true, editable = true }
