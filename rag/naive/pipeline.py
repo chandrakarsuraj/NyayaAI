@@ -1,4 +1,4 @@
-import logfire
+import logging
 from rag.database import get_database_pool
 from dotenv import load_dotenv
 from langchain.agents import create_agent
@@ -13,6 +13,8 @@ from rag.model import llm_model
 from rag.naive.prompt import NAIVE_RAG_SYSTEM_PROMPT
 from rag.naive.retriever import NaiveRetriever
 from rag.rag_base import BaseRAGPipeline
+
+logger = logging.getLogger(__name__)
 
 load_dotenv()
 
@@ -29,14 +31,14 @@ class NaiveRAGPipeline(BaseRAGPipeline):
         config: dict | None = None,
     ):
 
-        logfire.info(f"NaiveRAGPipeline: Retrieving documents for: {query}")
+        logger.info("Naive RAG retrieving documents")
 
         documents = await self.retriever.retrieve(
             query=query,
             k=3,
         )
 
-        logfire.info(f"NaiveRAGPipeline: Retrieved {len(documents)} documents")
+        logger.info("Naive RAG retrieved %d documents", len(documents))
 
         return documents
 
@@ -46,7 +48,7 @@ class NaiveRAGPipeline(BaseRAGPipeline):
         config: dict,
     ):
 
-        logfire.info(f"NaiveRAGPipeline: Generating response for: {query}")
+        logger.info("Naive RAG generating response")
 
         async with get_database_pool() as pool:
             checkpointer = AsyncPostgresSaver(pool)
@@ -62,7 +64,7 @@ class NaiveRAGPipeline(BaseRAGPipeline):
                     Metadata: {doc.metadata}
                     """ for index, doc in enumerate(documents)])
 
-            logfire.info(f"Retrieved legal context: {context}")
+            logger.debug("Naive RAG context assembled from %d documents", len(documents))
 
             # 3. Memory search tool
             memory_search_tool = create_search_memory_tool(

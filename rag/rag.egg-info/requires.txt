@@ -11,6 +11,5 @@ langgraph>=1.2.25
 langgraph-checkpoint-postgres>=3.2.1
 langmem>=0.0.30
 litellm>=1.112.2
-logfire[litellm]>=6.1.0
 pydantic-settings>=2.16.4
 python-dotenv>=1.0.0

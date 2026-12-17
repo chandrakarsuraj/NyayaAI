@@ -1,14 +1,16 @@
+import logging
 from datetime import UTC, datetime
 
-import logfire
 from fastapi import APIRouter
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(tags=["Health"])
 
 
 @router.get("/health")
 async def health_check():
-    logfire.info("Health check endpoint called")
+    logger.info("Health check endpoint called")
     return {
         "status": "healthy",
         "service": "NyayaAI API",

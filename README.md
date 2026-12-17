@@ -47,8 +47,8 @@ Nyay AI is intended as a legal research and information assistant, not a replace
 | Vector Database | Supabase pgvector |
 | Authentication | Supabase Auth |
 | File Storage | Supabase Storage / AWS S3 |
-| Observability | Pydantic Logfire |
-| LLM Tracing | OpenTelemetry + Logfire |
+| Observability | Python standard-library logging |
+| LLM Logging | Python standard-library logging |
 | RAG Evaluation | Deepeval |
 | Additional Evaluation | DeepEval |
 | Testing | Pytest |
@@ -61,7 +61,7 @@ Nyay AI is intended as a legal research and information assistant, not a replace
 | Deployment | AWS ECS / Fargate |
 | Container Registry | Amazon ECR |
 | Caching | Redis |
-| Monitoring | Logfire + AWS CloudWatch |
+| Monitoring | Python logging + AWS CloudWatch |
 
 The architecture will use modular components so that individual technologies can be replaced without rewriting the entire application.
 
@@ -324,42 +324,21 @@ We will implement guardrails at ingestion, retrieval, agent execution, and respo
 - [ ] Sensitive data protection
 - [ ] Human review for high-risk outputs
 
-# 8. Observability and Monitoring
+# 8. Logging and Monitoring
 
-We will use Pydantic Logfire as the primary observability platform.
+Nyay AI uses Python's standard-library `logging` module for application logs. Modules use named loggers, and the FastAPI entry point configures a timestamped format with an `INFO` default level.
 
-## Logfire Integration
+## Application Logging
 
-- [ ] FastAPI instrumentation
-- [ ] HTTP request tracing
-- [ ] LangChain tracing
-- [ ] LangGraph tracing
-- [ ] LLM execution tracing
-- [ ] Retrieval latency tracking
-- [ ] Database query monitoring
-- [ ] Exception tracking
-- [ ] Token usage tracking
-- [ ] Agent execution tracing
-- [ ] End-to-end request correlation
+- FastAPI startup and health-check events
+- Chat and RAG strategy events
+- Retrieval counts and operational status
+- Exceptions with stack traces
+- Standard output/error integration for container log collectors
 
-We will also implement custom spans for important business operations.
+Python logging records events; distributed traces and metrics such as token usage, request latency, and database query timing require separate instrumentation if needed.
 
-Example trace:
-
-Streamlit Request → FastAPI → Query Understanding → Retrieval → Reranking → LLM → Citation Verification → Final Response.
-
-We will monitor:
-
-- API response time
-- RAG execution time
-- LLM latency
-- Token consumption
-- Error rate
-- Retrieval performance
-- Database performance
-- Agent execution failures
-
-Sensitive legal documents, personal information, and confidential prompts must not be unnecessarily captured in telemetry.
+Do not log legal document contents, complete prompts, credentials, or personally identifiable information.
 
 # 9. Authentication and Database
 
@@ -636,7 +615,7 @@ We will gradually evolve the infrastructure based on measured bottlenecks.
 - Supabase database and authentication
 - pgvector
 - Single ECS service deployment
-- Logfire observability
+- Python standard-library logging
 
 ## Phase 2 — Horizontal Scaling
 
@@ -693,7 +672,7 @@ We will implement the project in incremental milestones.
 | 8 | LangGraph multi-agent system |
 | 9 | Evaluation framework |
 | 10 | AI guardrails and governance |
-| 11 | Logfire observability |
+| 11 | Application logging and monitoring |
 | 12 | Complete Streamlit frontend |
 | 13 | Unit, integration and E2E testing |
 | 14 | Docker and Terraform |
@@ -767,7 +746,7 @@ Nyay AI will be considered a complete end-to-end engineering project when:
 - [ ] Answers include traceable source citations.
 - [ ] Evaluation pipelines measure RAG and agent quality.
 - [ ] Guardrails and governance controls are operational.
-- [ ] Logfire captures application and AI execution traces.
+- [ ] Application and RAG events use standard Python logging without sensitive request contents.
 - [ ] Unit, integration, and E2E tests pass.
 - [ ] Docker images are built and deployed through CI/CD.
 - [ ] Infrastructure is provisioned using Terraform.
@@ -793,7 +772,7 @@ Nyay AI will be considered a complete end-to-end engineering project when:
 
 **Database & Authentication:** Supabase
 
-**Observability:** Pydantic Logfire
+**Logging:** Python standard-library logging
 
 **Cloud:** AWS
 

@@ -1,14 +1,10 @@
 import os
 
-import logfire
 from dotenv import load_dotenv
 from langchain_litellm import ChatLiteLLMRouter
 from litellm import Router
 
 load_dotenv()
-
-logfire.configure()
-logfire.instrument_litellm()
 
 model_list = [
     # Primary provider

@@ -1,4 +1,4 @@
-import logfire
+import logging
 from rag.database import get_database_pool
 from dotenv import load_dotenv
 from langchain.agents import create_agent
@@ -14,6 +14,9 @@ from rag.memory.memory_manager import memory_manager
 from rag.memory.service import MemoryService
 from rag.model import llm_model
 from rag.rag_base import BaseRAGPipeline
+
+logger = logging.getLogger(__name__)
+
 load_dotenv()
 
 
@@ -32,11 +35,7 @@ class AgenticRAGPipeline(BaseRAGPipeline):
         # Step 1: Decide retrieval strategy
         decision = await self.router.route(query)
 
-        logfire.info(
-            "Agentic RAG strategy selected",
-            strategy=decision.strategy,
-            reason=decision.reason,
-        )
+        logger.info("Agentic RAG strategy selected: %s", decision.strategy)
 
         # Step 2: Execute selected retrieval strategy
         documents = await self.retrieval_tools.retrieve(
@@ -44,20 +43,17 @@ class AgenticRAGPipeline(BaseRAGPipeline):
             query=query,
         )
 
-        logfire.info(
-            "Agentic RAG retrieval completed",
-            strategy=decision.strategy,
-            document_count=len(documents),
+        logger.info(
+            "Agentic RAG retrieval completed: strategy=%s documents=%d",
+            decision.strategy,
+            len(documents),
         )
 
         return documents
 
     async def generate(self, query: str, config: dict):
 
-        logfire.info(
-            "Agentic RAG processing query",
-            query=query,
-        )
+        logger.info("Agentic RAG processing query")
 
         async with get_database_pool() as pool:
             # 1. Initialize persistence
@@ -157,4 +153,4 @@ class AgenticRAGPipeline(BaseRAGPipeline):
                 config=config,
             )
 
-            logfire.info("Agentic RAG conversation submitted to memory")
+            logger.info("Agentic RAG conversation submitted to memory")

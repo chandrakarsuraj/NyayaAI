@@ -1,4 +1,4 @@
-import logfire
+import logging
 from rag.database import get_database_pool
 from dotenv import load_dotenv
 from langchain.agents import create_agent
@@ -13,6 +13,8 @@ from rag.memory.memory_manager import memory_manager
 from rag.memory.service import MemoryService
 from rag.model import llm_model
 from rag.rag_base import BaseRAGPipeline
+
+logger = logging.getLogger(__name__)
 
 load_dotenv()
 
@@ -29,21 +31,21 @@ class HybridRAGPipeline(BaseRAGPipeline):
         query: str,
         config: dict | None = None,
     ):
-        logfire.info(f"HybridRAGPipeline: Retrieving documents for query: {query}")
+        logger.info("Hybrid RAG retrieving documents")
 
         documents = await self.retriever.retrieve(
             query=query,
             k=5,
         )
 
-        logfire.info(f"Hybrid RAG retrieved {len(documents)} documents")
+        logger.info("Hybrid RAG retrieved %d documents", len(documents))
 
         return documents
 
     # Retrieval + answer generation
     async def generate(self, query: str, config: dict):
 
-        logfire.info(f"HybridRAGPipeline: Generating response for query: {query}")
+        logger.info("Hybrid RAG generating response")
 
         async with get_database_pool() as pool:
             # 1. Initialize persistence
@@ -60,7 +62,7 @@ class HybridRAGPipeline(BaseRAGPipeline):
                     Metadata: {doc.metadata}
                     """ for index, doc in enumerate(documents)])
 
-            logfire.info(f"Hybrid RAG retrieved context: {context}")
+            logger.debug("Hybrid RAG context assembled from %d documents", len(documents))
 
             # 4. Memory search tool
             memory_search_tool = create_search_memory_tool(
@@ -119,7 +121,7 @@ class HybridRAGPipeline(BaseRAGPipeline):
                 },
             ]
 
-            logfire.info(f"Storing hybrid RAG conversation: {conversation}")
+            logger.info("Storing hybrid RAG conversation (%d messages)", len(conversation))
 
             memory_service = MemoryService(
                 memory_manager=memory_manager,

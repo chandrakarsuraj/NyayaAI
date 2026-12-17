@@ -17,6 +17,5 @@ Requires-Dist: langgraph>=1.2.25
 Requires-Dist: langgraph-checkpoint-postgres>=3.2.1
 Requires-Dist: langmem>=0.0.30
 Requires-Dist: litellm>=1.112.2
-Requires-Dist: logfire[litellm]>=6.1.0
 Requires-Dist: pydantic-settings>=2.16.4
 Requires-Dist: python-dotenv>=1.0.0

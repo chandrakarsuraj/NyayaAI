@@ -27,7 +27,6 @@ dependencies = [
     "langgraph-checkpoint-postgres>=3.2.1",
     "langmem>=0.0.30",
     "litellm>=1.112.2",
-    "logfire[fastapi,litellm,system-metrics]>=6.1.0",
     "mypy>=2.4.1",
     "nemoguardrails>=0.25.0",
     "neo4j>=5.25,<6",

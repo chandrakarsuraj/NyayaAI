@@ -28,7 +28,7 @@ Use the following technologies unless a documented architectural decision change
 | Vector Search | pgvector |
 | Authentication | Supabase Auth |
 | File Storage | Supabase Storage / AWS S3 |
-| Observability | Pydantic Logfire |
+| Observability | Python standard-library logging |
 | RAG Evaluation | Ragas |
 | AI Evaluation | DeepEval |
 | Testing | Pytest |

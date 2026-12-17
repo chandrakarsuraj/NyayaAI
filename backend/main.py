@@ -1,5 +1,6 @@
 from contextlib import asynccontextmanager
-import logfire
+import logging
+
 from fastapi import FastAPI
 from api.auth.firebase import initialize_firebase
 from api.routes.health import router as health_router
@@ -8,8 +9,15 @@ from api.routes.llm_chat import router as llm_chat_router
 from api.routes.conversations import router as conversations_router
 from database.session import sqlalchemy_lifespan
 
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+)
+logger = logging.getLogger(__name__)
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    logger.info("Starting NyayaAI API")
     initialize_firebase()
 
     async with sqlalchemy_lifespan(app):
@@ -24,9 +32,6 @@ app = FastAPI(
     docs_url="/docs",
 )
 
-logfire.configure()
-logfire.instrument_system_metrics()
-logfire.instrument_fastapi(app)
 
 # Register API routers
 app.include_router(health_router, prefix="/api/v1")
