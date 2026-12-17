@@ -1,6 +1,1 @@
-agentic
-evaluation
-guardrails
-hybrid
-memory
-naive
+rag

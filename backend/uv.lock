@@ -5834,9 +5834,12 @@ dependencies = [
     { name = "langchain-postgres" },
     { name = "langchain-text-splitters" },
     { name = "langgraph" },
+    { name = "langgraph-checkpoint-postgres" },
     { name = "langmem" },
     { name = "litellm" },
+    { name = "logfire", extra = ["litellm"] },
     { name = "pydantic-settings" },
+    { name = "python-dotenv" },
 ]
 
 [package.metadata]
@@ -5851,9 +5854,12 @@ requires-dist = [
     { name = "langchain-postgres", specifier = ">=0.0.19" },
     { name = "langchain-text-splitters", specifier = ">=1.2.0" },
     { name = "langgraph", specifier = ">=1.2.25" },
+    { name = "langgraph-checkpoint-postgres", specifier = ">=3.2.1" },
     { name = "langmem", specifier = ">=0.0.30" },
     { name = "litellm", specifier = ">=1.112.2" },
+    { name = "logfire", extras = ["litellm"], specifier = ">=6.1.0" },
     { name = "pydantic-settings", specifier = ">=2.16.4" },
+    { name = "python-dotenv", specifier = ">=1.0.0" },
 ]
 
 [package.metadata.requires-dev]

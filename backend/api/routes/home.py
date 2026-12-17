@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from firebase_admin.exceptions import FirebaseError
 
-from backend.api.auth.firebase import verify_firebase_token
+from api.auth.firebase import verify_firebase_token
 
 router = APIRouter(tags=["Home"])
 

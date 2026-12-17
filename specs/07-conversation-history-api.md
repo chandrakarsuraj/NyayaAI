@@ -6,7 +6,7 @@ Base path: `/api/v1`. All conversation endpoints require a valid Firebase ID tok
 Authorization: Bearer <firebase-id-token>
 ```
 
-The authenticated Firebase UID is mapped to the application `users` table by the backend. Clients must not send an authorization `user_id`. In this API the conversation UUID is also the LangGraph `thread_id` (the current datamodel convention), so `conversation_id` and `thread_id` have the same value.
+The authenticated Firebase UID is mapped to the application `users` table by the  Clients must not send an authorization `user_id`. In this API the conversation UUID is also the LangGraph `thread_id` (the current datamodel convention), so `conversation_id` and `thread_id` have the same value.
 
 ## Create a conversation
 

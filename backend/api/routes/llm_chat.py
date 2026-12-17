@@ -9,16 +9,15 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.api.auth.dependencies import get_authenticated_db_user
-from backend.database.session import get_db_session
-from backend.schemas.basic_chat import ChatRequest
-from backend.services.conversations import (
+from api.auth.dependencies import get_authenticated_db_user
+from database.session import get_db_session
+from schemas.basic_chat import ChatRequest
+from services.conversations import (
     ConversationNotFound,
     conversation_service,
 )
 from datamodel.models.public import User
 from rag.rag_factory import RAGFactory
-from backend.agents.model import llm_model
 from config import config
 logger = logging.getLogger(__name__)
 router = APIRouter()

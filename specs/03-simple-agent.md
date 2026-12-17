@@ -12,7 +12,7 @@ User query submission.
 
 LLM response generation.
 
-Basic request-response flow between frontend and backend.
+Basic request-response flow between frontend and 
 
 Expected behavior:
 

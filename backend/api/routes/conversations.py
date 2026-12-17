@@ -4,9 +4,9 @@ import logging
 from typing import Annotated
 from uuid import UUID
 
-from backend.api.auth.dependencies import get_authenticated_db_user
-from backend.database.session import get_db_session
-from backend.schemas.conversations import (
+from api.auth.dependencies import get_authenticated_db_user
+from database.session import get_db_session
+from schemas.conversations import (
     ConversationCreateRequest,
     ConversationHistoryResponse,
     ConversationListResponse,
@@ -15,7 +15,7 @@ from backend.schemas.conversations import (
     ConversationMetadata,
     ConversationRenameRequest,
 )
-from backend.services.conversations import (
+from services.conversations import (
     AgentExecutionError,
     CheckpointerReadError,
     ConversationNotFound,

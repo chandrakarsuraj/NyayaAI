@@ -1,12 +1,12 @@
 from contextlib import asynccontextmanager
 import logfire
 from fastapi import FastAPI
-from backend.api.auth.firebase import initialize_firebase
-from backend.api.routes.health import router as health_router
-from backend.api.routes.home import router as home_router
-from backend.api.routes.llm_chat import router as llm_chat_router
-from backend.api.routes.conversations import router as conversations_router
-from backend.database.session import sqlalchemy_lifespan
+from api.auth.firebase import initialize_firebase
+from api.routes.health import router as health_router
+from api.routes.home import router as home_router
+from api.routes.llm_chat import router as llm_chat_router
+from api.routes.conversations import router as conversations_router
+from database.session import sqlalchemy_lifespan
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):

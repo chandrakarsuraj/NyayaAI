@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID
 
-from backend.schemas.conversations import ConversationMessage
+from schemas.conversations import ConversationMessage
 from datamodel.models.public import Conversation
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
 from sqlalchemy import func, select

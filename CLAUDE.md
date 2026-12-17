@@ -45,9 +45,9 @@ Do not introduce alternative technologies without explaining the reason and trad
 
 Follow these principles throughout development.
 
-1. Maintain strict separation between frontend and backend.
+1. Maintain strict separation between frontend and 
 2. Streamlit must communicate with FastAPI through REST APIs.
-3. All business logic must reside in the backend.
+3. All business logic must reside in the 
 4. Keep API routes, schemas, services, repositories, and AI workflows separate.
 5. Follow separation of concerns and dependency injection.
 6. Keep RAG implementations modular and independently testable.
