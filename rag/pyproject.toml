@@ -21,7 +21,7 @@ dependencies = [
 ]
 
 [tool.uv.sources]
-datamodel = { workspace = true, editable = true }
+datamodel = { path = "../datamodel", editable = true }
 
 [dependency-groups]
 dev = [

@@ -1,0 +1,40 @@
+[project]
+name = "frontend"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "asyncpg>=0.32.0",
+    "httpx>=0.28.1",
+    "langchain>=1.5.2",
+    "langchain-community>=0.4.2",
+    "langchain-core>=1.9.1",
+    "langchain-litellm>=0.12.0",
+    "langchain-neo4j>=0.11.0",
+    "langchain-openai>=1.8.7",
+    "langchain-postgres>=0.0.19",
+    "langchain-text-splitters>=1.2.0",
+    "langgraph>=1.0.0",
+    "langgraph-checkpoint-postgres>=3.2.1",
+    "langmem>=0.0.30",
+    "litellm>=1.112.2",
+    "logfire[litellm,system-metrics]>=6.1.0",
+    "nemoguardrails>=0.25.0",
+    "neo4j>=5.25,<6",
+    "pgvector>=0.2.5,<0.4",
+    "psycopg[binary,pool]>=3.3.9",
+    "pydantic>=2.0.0",
+    "pydantic-settings>=2.0.0",
+    "sqlalchemy>=2.1.10",
+]
+
+[dependency-groups]
+dev = [
+    "deepeval>=3",
+    "jupyterlab>=4.6.7",
+    "mypy>=2.4.1",
+    "pytest>=8",
+    "pytest-asyncio>=0.23",
+    "ruff>=0.9",
+]

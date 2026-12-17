@@ -1,5 +1,4 @@
 from contextlib import asynccontextmanager
-
 import logfire
 from fastapi import FastAPI
 from backend.api.auth.firebase import initialize_firebase

@@ -46,5 +46,5 @@ dependencies = [
 ]
 
 [tool.uv.sources]
-datamodel = { workspace = true, editable = true }
-rag = { workspace = true, editable = true }
+datamodel = { path = "../datamodel", editable = true }
+rag = { path = "../rag", editable = true }
