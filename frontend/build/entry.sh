@@ -1,8 +1,6 @@
 #!/bin/sh
 set -e
 
-echo "Starting NyayaAI frontend..."
+echo "Starting NyayaAI Vite development server..."
 
-exec uv run --no-sync streamlit run app.py \
-    --server.address=0.0.0.0 \
-    --server.port="${PORT:-8501}"
+exec npm run dev -- --host 0.0.0.0 --port "${PORT:-5173}"

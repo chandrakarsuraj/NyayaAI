@@ -1,20 +1,14 @@
-FROM python:3.12-slim
+FROM node:24-alpine
 
 WORKDIR /app
 
-# Install uv
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+COPY package.json package-lock.json ./
+RUN npm ci
 
-# Install only the frontend runtime dependencies. Build with frontend/ as context.
-COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen --no-dev --no-install-project
-
-# The frontend image contains no backend package or backend secrets.
-COPY app.py ./app.py
-COPY google_auth_component ./google_auth_component
+COPY index.html vite.config.ts tsconfig.json ./
+COPY src ./src
 COPY build/entry.sh /entry.sh
 RUN chmod +x /entry.sh
 
-EXPOSE 8501
-
+EXPOSE 5173
 ENTRYPOINT ["/entry.sh"]
