@@ -28,6 +28,7 @@ dependencies = [
     "langmem>=0.0.30",
     "litellm>=1.112.2",
     "magnum>=23.0.0",
+    "mangum>=0.22.0",
     "mypy>=2.4.1",
     "nemoguardrails>=0.25.0",
     "neo4j>=5.25,<6",
