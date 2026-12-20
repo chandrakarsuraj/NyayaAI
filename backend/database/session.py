@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine as _create_async_engine,
 )
 
-from database import get_database_url
+from database.database import get_database_url
 
 
 def create_application_engine() -> AsyncEngine:

@@ -12,7 +12,7 @@ from langchain_community.document_loaders import PyMuPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_openai import OpenAIEmbeddings
 from langchain_postgres import PGVector
-from database import get_database_url
+from database.database import get_database_url
 from ingestion.metadata_parser import parse_metadata_file
 
 

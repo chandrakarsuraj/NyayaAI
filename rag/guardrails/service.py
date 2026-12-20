@@ -1,8 +1,7 @@
 from pathlib import Path
 
-from nemoguardrails.integrations.langchain.middleware import (
-    GuardrailsMiddleware,
-)
+from nemoguardrails.integrations.langchain.middleware import \
+    GuardrailsMiddleware
 
 CONFIG_PATH = Path(__file__).parent / "config"
 

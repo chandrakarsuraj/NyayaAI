@@ -1,11 +1,8 @@
 from langmem import create_memory_store_manager
-from backend.agents.model import llm_model
-from rag.memory.schemas import (
-    UserProfile,
-    SemanticMemory,
-    EpisodicMemory,
-    ProceduralMemory,
-)
+
+from rag.memory.schemas import (EpisodicMemory, ProceduralMemory,
+                                SemanticMemory, UserProfile)
+from rag.model import llm_model
 
 memory_manager = create_memory_store_manager(
     llm_model,

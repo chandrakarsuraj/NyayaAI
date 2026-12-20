@@ -125,7 +125,7 @@ This roadmap is intentionally divided into small phases. Complete and verify eac
 
 1. Configure Supabase Auth for the development environment.
 2. Implement the chosen authentication flow in the frontend.
-3. Pass and validate access tokens at the backend.
+3. Pass and validate access tokens at the 
 4. Identify which records are public and which are user-specific.
 5. Define authorization rules and database ownership relationships.
 6. Configure and test RLS where applicable.
@@ -182,7 +182,7 @@ Run these as independent experiments. Keep the baseline available for comparison
 
 ## Phase 12 — Containerization and CI
 
-1. Create a Dockerfile for the backend.
+1. Create a Dockerfile for the 
 2. Build and run the backend container locally.
 3. Add a Dockerfile or documented container strategy for the frontend.
 4. Configure environment variables without baking secrets into images.

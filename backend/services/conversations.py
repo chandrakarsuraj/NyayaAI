@@ -4,9 +4,11 @@ from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID
 
-from backend.schemas.conversations import ConversationMessage
 from datamodel.models.public import Conversation
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
+from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
+from rag.database import get_database_pool
+from schemas.conversations import ConversationMessage
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -89,7 +91,6 @@ class ConversationService:
     async def history(
         self,
         session: AsyncSession,
-        agent: Any,
         user_id: UUID,
         thread_id: UUID,
     ) -> tuple[Conversation, list[ConversationMessage]]:
@@ -98,11 +99,17 @@ class ConversationService:
         await session.commit()
         config = {"configurable": {"thread_id": str(conversation.id)}}
         try:
-            snapshot = await agent.aget_state(config)
+            async with get_database_pool() as pool:
+                checkpointer = AsyncPostgresSaver(pool)
+                checkpoint = await checkpointer.aget_tuple(config)
         except Exception as error:
             raise CheckpointerReadError from error
 
-        values = getattr(snapshot, "values", None)
+        values = (
+            checkpoint.checkpoint.get("channel_values", {})
+            if checkpoint is not None
+            else {}
+        )
         raw_messages = values.get("messages", []) if isinstance(values, dict) else []
         messages = [
             serialized

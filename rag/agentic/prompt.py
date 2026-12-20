@@ -30,7 +30,6 @@ IMPORTANT:
 """
 
 
-
 AGENTIC_RAG_SYSTEM_PROMPT = """
 You are NyayaAI, an Indian legal research assistant.
 

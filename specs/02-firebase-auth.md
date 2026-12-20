@@ -10,7 +10,7 @@ Authentication token handling.
 
 Backend token verification.
 
-Session management between frontend and backend.
+Session management between frontend and 
 
 Protected API access for authenticated users.
 

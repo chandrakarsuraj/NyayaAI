@@ -9,8 +9,8 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.api.routes.home import get_current_user
-from backend.database.session import get_db_session
+from api.routes.home import get_current_user
+from database.session import get_db_session
 from datamodel.models.public import User
 
 logger = logging.getLogger(__name__)

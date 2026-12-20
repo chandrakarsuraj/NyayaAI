@@ -1,14 +1,12 @@
-
+from rag.database import get_database_pool, get_database_url
 from langchain_core.documents import Document
 from langchain_openai import OpenAIEmbeddings
 from langchain_postgres import PGVector
 
-from database import get_database_url, get_database_pool
 from rag.hybrid.fusion import reciprocal_rank_fusion
 
 
 class HybridRetriever:
-
     def __init__(self):
         embeddings = OpenAIEmbeddings(
             model="text-embedding-3-small",
@@ -28,7 +26,7 @@ class HybridRetriever:
     ) -> list[Document]:
 
         # 1. Semantic retrieval
-        vector_results =  self.vector_store.similarity_search(
+        vector_results = self.vector_store.similarity_search(
             query,
             k=k,
         )

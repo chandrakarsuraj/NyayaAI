@@ -6,7 +6,7 @@ from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
-from database import get_database_url
+from datamodel.database import get_database_url
 from datamodel.models import Base
 from datamodel.models import public as _public_models  # noqa: F401
 
@@ -16,9 +16,7 @@ config = context.config
 
 # The app stores connection details separately; reuse its URL builder and switch
 # to asyncpg because this Alembic environment uses an async engine.
-database_url = get_database_url().replace(
-    "postgresql://", "postgresql+asyncpg://", 1
-)
+database_url = get_database_url().replace("postgresql://", "postgresql+asyncpg://", 1)
 
 # ConfigParser treats '%' as interpolation syntax; escape percent-encoded values.
 config.set_main_option("sqlalchemy.url", database_url.replace("%", "%%"))

@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-import importlib
 import os
-import sys
 from pathlib import Path
 from typing import Any
 
@@ -12,13 +10,8 @@ import httpx
 import streamlit as st
 import streamlit.components.v1 as components
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-if str(PROJECT_ROOT) not in sys.path:
-    sys.path.insert(0, str(PROJECT_ROOT))
-
-config = importlib.import_module("config").config
-
-
+# This URL is read by the Streamlit server (not the browser). Set it to the
+# backend service's reachable URL when the two services are deployed separately.
 API_BASE_URL = os.getenv("API_BASE_URL", "http://localhost:8000").rstrip("/")
 AUTH_COMPONENT_PATH = Path(__file__).resolve().parent / "google_auth_component"
 google_auth_component = components.declare_component(
@@ -125,13 +118,13 @@ st.markdown(
 
 
 def _firebase_web_config() -> dict[str, str]:
-    """Return the public Firebase web-app settings required by the browser SDK."""
+    """Return public Firebase web-app settings required by the browser SDK."""
     return {
-        "apiKey": config.firebase_api_key or "",
-        "authDomain": config.firebase_auth_domain or "",
-        "projectId": config.firebase_project_id or "",
-        "appId": config.firebase_app_id or "",
-        "messagingSenderId": config.firebase_messaging_sender_id or "",
+        "apiKey": os.getenv("FIREBASE_API_KEY", ""),
+        "authDomain": os.getenv("FIREBASE_AUTH_DOMAIN", ""),
+        "projectId": os.getenv("FIREBASE_PROJECT_ID", ""),
+        "appId": os.getenv("FIREBASE_APP_ID", ""),
+        "messagingSenderId": os.getenv("FIREBASE_MESSAGING_SENDER_ID", ""),
     }
 
 

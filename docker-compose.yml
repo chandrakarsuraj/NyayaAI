@@ -1,0 +1,70 @@
+name: scoutai
+
+services:
+
+  frontend:
+    container_name: scoutai-frontend
+    build:
+      context: ./frontend
+      dockerfile: build/Dockerfile
+    ports:
+      - "8501:8501"
+    environment:
+      API_BASE_URL: http://backend:8000
+      FIREBASE_API_KEY: ${FIREBASE_API_KEY}
+      FIREBASE_AUTH_DOMAIN: ${FIREBASE_AUTH_DOMAIN}
+      FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID}
+      FIREBASE_APP_ID: ${FIREBASE_APP_ID}
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  backend:
+    container_name: scoutai-backend
+    build:
+      context: .
+      dockerfile: backend/build/Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/firebase-service-account.json:/app/backend/firebase-service-account.json:ro
+    environment:
+      APP_ENV: development
+    # Firebase
+      FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID}
+      FIREBASE_SERVICE_ACCOUNT_PATH: /app/backend/firebase-service-account.json
+
+      # Database
+      DATABASE_HOST: ${DATABASE_HOST}
+      DATABASE_PORT: ${DATABASE_PORT}
+      DATABASE_NAME: ${DATABASE_NAME}
+      DATABASE_USER: ${DATABASE_USER}
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD}
+
+      # LLM
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      LLM_MODEL: ${LLM_MODEL}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL}
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY}
+      OLLAMA_API_KEY: ${OLLAMA_API_KEY}
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY}
+
+      # Redis
+      REDIS_HOST: redis
+      REDIS_PORT: ${REDIS_PORT}
+
+      # LangSmith
+      LANGSMITH_TRACING: ${LANGSMITH_TRACING}
+      LANGSMITH_API_KEY: ${LANGSMITH_API_KEY}
+      LANGSMITH_PROJECT: ${LANGSMITH_PROJECT}
+      LANGSMITH_ENDPOINT: ${LANGSMITH_ENDPOINT}
+
+      # RAG
+      RAG_STRATEGY: ${RAG_STRATEGY}
+
+      # Neo4j
+      NEO4J_URI: ${NEO4J_URI}
+      NEO4J_USERNAME: ${NEO4J_USERNAME}
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD}
+  
+    restart: unless-stopped

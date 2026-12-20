@@ -1,5 +1,6 @@
 from pydantic import BaseModel, Field
 
+
 class UserProfile(BaseModel):
     profession: str | None = None
     expertise: list[str] = Field(default_factory=list)
@@ -15,11 +16,13 @@ class SemanticMemory(BaseModel):
     object: str
     context: str | None = None
 
+
 class EpisodicMemory(BaseModel):
     situation: str
     action: str
     outcome: str | None = None
     context: str | None = None
+
 
 class ProceduralMemory(BaseModel):
     instruction: str

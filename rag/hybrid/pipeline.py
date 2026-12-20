@@ -1,30 +1,25 @@
-
+import logging
+from rag.database import get_database_pool
 from dotenv import load_dotenv
-
 from langchain.agents import create_agent
 from langchain.agents.middleware import SummarizationMiddleware
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from langgraph.store.postgres.aio import AsyncPostgresStore
 from langmem import create_search_memory_tool
 
-from backend.agents.model import llm_model
-from database import get_database_pool
-
-from rag.rag_base import BaseRAGPipeline
 from rag.hybrid.prompt import HYBRID_RAG_SYSTEM_PROMPT
 from rag.hybrid.retriever import HybridRetriever
-
-from rag.memory.service import MemoryService
 from rag.memory.memory_manager import memory_manager
+from rag.memory.service import MemoryService
+from rag.model import llm_model
+from rag.rag_base import BaseRAGPipeline
 
-import logfire
-
+logger = logging.getLogger(__name__)
 
 load_dotenv()
 
 
 class HybridRAGPipeline(BaseRAGPipeline):
-
     def __init__(self):
         self.system_prompt = HYBRID_RAG_SYSTEM_PROMPT
         self.model = llm_model
@@ -36,30 +31,23 @@ class HybridRAGPipeline(BaseRAGPipeline):
         query: str,
         config: dict | None = None,
     ):
-        logfire.info(
-            f"HybridRAGPipeline: Retrieving documents for query: {query}"
-        )
+        logger.info("Hybrid RAG retrieving documents")
 
         documents = await self.retriever.retrieve(
             query=query,
             k=5,
         )
 
-        logfire.info(
-            f"Hybrid RAG retrieved {len(documents)} documents"
-        )
+        logger.info("Hybrid RAG retrieved %d documents", len(documents))
 
         return documents
 
     # Retrieval + answer generation
     async def generate(self, query: str, config: dict):
 
-        logfire.info(
-            f"HybridRAGPipeline: Generating response for query: {query}"
-        )
+        logger.info("Hybrid RAG generating response")
 
         async with get_database_pool() as pool:
-
             # 1. Initialize persistence
             checkpointer = AsyncPostgresSaver(pool)
             store = AsyncPostgresStore(pool)
@@ -68,20 +56,13 @@ class HybridRAGPipeline(BaseRAGPipeline):
             documents = await self.retrieve(query=query)
 
             # 3. Build context
-            context = "\n\n".join(
-                [
-                    f"""
+            context = "\n\n".join([f"""
                     Document {index + 1}:
                     Content: {doc.page_content}
                     Metadata: {doc.metadata}
-                    """
-                    for index, doc in enumerate(documents)
-                ]
-            )
+                    """ for index, doc in enumerate(documents)])
 
-            logfire.info(
-                f"Hybrid RAG retrieved context: {context}"
-            )
+            logger.debug("Hybrid RAG context assembled from %d documents", len(documents))
 
             # 4. Memory search tool
             memory_search_tool = create_search_memory_tool(
@@ -122,7 +103,6 @@ class HybridRAGPipeline(BaseRAGPipeline):
                 config=config,
                 stream_mode="messages",
             ):
-
                 if isinstance(token.content, str):
                     answer_parts.append(token.content)
 
@@ -141,9 +121,7 @@ class HybridRAGPipeline(BaseRAGPipeline):
                 },
             ]
 
-            logfire.info(
-                f"Storing hybrid RAG conversation: {conversation}"
-            )
+            logger.info("Storing hybrid RAG conversation (%d messages)", len(conversation))
 
             memory_service = MemoryService(
                 memory_manager=memory_manager,

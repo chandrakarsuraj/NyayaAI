@@ -3,22 +3,20 @@
 import logging
 from typing import Annotated
 
-import logfire
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.api.auth.dependencies import get_authenticated_db_user
-from backend.database.session import get_db_session
-from backend.schemas.basic_chat import ChatRequest
-from backend.services.conversations import (
+from api.auth.dependencies import get_authenticated_db_user
+from database.session import get_db_session
+from schemas.basic_chat import ChatRequest
+from services.conversations import (
     ConversationNotFound,
     conversation_service,
 )
 from datamodel.models.public import User
 from rag.rag_factory import RAGFactory
-from backend.agents.model import llm_model
 from config import config
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -33,8 +31,7 @@ async def chat(
     session: Annotated[AsyncSession, Depends(get_db_session)],
     user: Annotated[User, Depends(get_authenticated_db_user)],
 ):
-    logfire.info("Chat endpoint called")
-    logfire.info(f"Chat endpoint called with thread_id={chat_request.thread_id}")
+    logger.info("Chat endpoint called")
     try:
         conversation = await conversation_service.get_owned(
             session,
@@ -59,7 +56,7 @@ async def chat(
     rag_pipeline = RAGFactory.create(
         strategy=config.rag_strategy,
     )
-    logfire.info(f"Using RAG strategy: {config.rag_strategy}")
+    logger.info("Using RAG strategy: %s", config.rag_strategy)
 
     async def generate():
         try:
@@ -70,7 +67,7 @@ async def chat(
                 yield f"data: {token.content}\n\n"
 
         except Exception:
-            logfire.exception("Streaming chat execution failed")
+            logger.exception("Streaming chat execution failed")
             yield "event: error\ndata: Chat request failed\n\n"
 
     return StreamingResponse(

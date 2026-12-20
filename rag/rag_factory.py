@@ -1,8 +1,9 @@
-from rag.naive.pipeline import NaiveRAGPipeline
-from rag.hybrid.pipeline import HybridRAGPipeline
 from rag.agentic.pipeline import AgenticRAGPipeline
-class RAGFactory:
+from rag.hybrid.pipeline import HybridRAGPipeline
+from rag.naive.pipeline import NaiveRAGPipeline
 
+
+class RAGFactory:
     @staticmethod
     def create(strategy: str, **kwargs):
 
@@ -10,7 +11,6 @@ class RAGFactory:
             "naive": NaiveRAGPipeline,
             "hybrid": HybridRAGPipeline,
             "agentic": AgenticRAGPipeline,
-            
         }
 
         pipeline = strategies.get(strategy)

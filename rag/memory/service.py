@@ -2,7 +2,6 @@ from langmem import ReflectionExecutor
 
 
 class MemoryService:
-
     def __init__(self, memory_manager, store):
         self.executor = ReflectionExecutor(
             memory_manager,

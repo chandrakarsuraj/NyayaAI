@@ -1,0 +1,49 @@
+[project]
+name = "backend"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "alembic>=1.20.1",
+    "asyncpg>=0.32.0",
+    "beautifulsoup4>=4.15.0",
+    "chromadb>=1.5.9",
+    "datamodel",
+    "datetime>=6.0",
+    "deepeval>=3",
+    "fastapi>=0.165.1",
+    "firebase-admin>=7.8.0",
+    "httpx>=0.28.1",
+    "jupyterlab>=4.6.7",
+    "langchain>=1.5.2",
+    "langchain-community>=0.4.2",
+    "langchain-core>=1.9.1",
+    "langchain-litellm>=0.12.0",
+    "langchain-neo4j>=0.11.0",
+    "langchain-openai>=1.8.7",
+    "langchain-postgres>=0.0.19",
+    "langchain-text-splitters>=1.2.0",
+    "langgraph-checkpoint-postgres>=3.2.1",
+    "langmem>=0.0.30",
+    "litellm>=1.112.2",
+    "mypy>=2.4.1",
+    "nemoguardrails>=0.25.0",
+    "neo4j>=5.25,<6",
+    "pathlib>=1.0.1",
+    "pgvector>=0.2.5,<0.4",
+    "psycopg[binary,pool]>=3.3.9",
+    "pydantic-settings>=2.0.0",
+    "pymupdf>=2.2",
+    "pypdf>=6,<7",
+    "rag",
+    "rich>=14.3.4",
+    "sqlalchemy>=2.1.10",
+    "streamlit>=1.68.0",
+    "unicorn>=2.1.4",
+    "uvicorn>=0.55.0",
+]
+
+[tool.uv.sources]
+datamodel = { path = "../datamodel", editable = true }
+rag = { path = "../rag", editable = true }

@@ -25,5 +25,5 @@ Architecture
 
 FastAPI → LangGraph Agent → LiteLLM Router → LLM Provider
 
-LiteLLM runs as an SDK within the backend. No separate LiteLLM Proxy service is required.
+LiteLLM runs as an SDK within the  No separate LiteLLM Proxy service is required.
 

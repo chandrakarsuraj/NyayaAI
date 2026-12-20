@@ -5,7 +5,7 @@ from pathlib import Path
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_openai import OpenAIEmbeddings
 from langchain_postgres import PGVector
-from database import get_database_url
+from database.database import get_database_url
 
 file_path = Path("data/2026/pdfs/2026_1_1_23_EN.pdf")
 loader = PyMuPDFLoader(str(file_path))
