@@ -5,7 +5,9 @@ from typing import Annotated
 from uuid import UUID
 
 from api.auth.dependencies import get_authenticated_db_user
+from datamodel.models.public import User
 from database.session import get_db_session
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from schemas.conversations import (
     ConversationCreateRequest,
     ConversationHistoryResponse,
@@ -21,8 +23,6 @@ from services.conversations import (
     ConversationNotFound,
     conversation_service,
 )
-from datamodel.models.public import User
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -99,14 +99,12 @@ async def list_conversations(
 @router.get("/{thread_id}", response_model=ConversationHistoryResponse)
 async def get_conversation(
     thread_id: UUID,
-    request: Request,
     session: Annotated[AsyncSession, Depends(get_db_session)],
     user: Annotated[User, Depends(get_authenticated_db_user)],
 ) -> ConversationHistoryResponse:
     try:
         conversation, messages = await conversation_service.history(
             session,
-            _agent_from_request(request),
             user.id,
             thread_id,
         )

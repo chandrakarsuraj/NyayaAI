@@ -8,7 +8,11 @@ __pycache__/
 
 # Distribution / packaging
 .Python
-build/
+# Track the service container configuration kept in this directory.
+!build/
+build/*
+!build/Dockerfile
+!build/entry.sh
 develop-eggs/
 dist/
 downloads/
