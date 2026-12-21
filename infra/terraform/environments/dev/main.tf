@@ -158,7 +158,7 @@ resource "aws_lambda_function_url" "backend" {
       "http://${aws_s3_bucket_website_configuration.frontend.website_endpoint}"
     ]
 
-    allow_methods = ["GET", "POST", "OPTIONS"]
+    allow_methods = ["GET", "POST"]
 
     allow_headers = [
       "content-type",
